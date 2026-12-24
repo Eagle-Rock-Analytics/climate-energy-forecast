@@ -18,7 +18,7 @@ WRF (3 km, hourly) ──> 1. Retrieve and localize ──> 2. Detrend ──> 3
 | 2. Detrend | `detrending.ipynb` | Removes the climate trend and builds the 204 weather variants | Hourly library |
 | 3. Final data | `final_data_manipulation.ipynb` | Turns the hourly library into the files used for demand forecasting | Station files, CDD and HDD, planning-area files and dew point |
 
-The results are then compared with DFU's in this notebook:
+The results are then compared with DFU's results in this notebook:
 
 | Notebook in `updated_nbs/` | What it does | Output |
 |---|---|---|
@@ -43,7 +43,7 @@ The results are then compared with DFU's in this notebook:
 |---|---|---|
 | Station | `BAKERSFIELD` | `STATION` in `CONTROLS` |
 | Training period | 1981-2010 | `REFERENCE_SLICE` in `retrieve_and_localize.ipynb` |
-| Localization window | climakitae's default: 90 hours before version 1.7.0, 2,160 hours (90 days) from 1.7.0 | Not set in the notebook |
+| Localization window | 2,160 hours (90 days) | `window` in `retrieve_and_localize.ipynb` |
 | Time zone | UTC converted to PST (-8 hours) | `detrending.ipynb` and `final_data_manipulation.ipynb` |
 | Variants | ±25 years around each forecast year, 2022-2050 | `detrending.ipynb` |
 
@@ -88,63 +88,48 @@ The results are then compared with DFU's in this notebook:
 
 ### `compare_new_core_with_DFU.ipynb`
 
-**Purpose:** Show how far new core's results are from DFU's. The old core rerun is included as a benchmark.
+**Purpose:** Show how far `new_core`'s results are from DFU's. Bakersfield and Fresno are compared in the same notebook, and the old core rerun is included as a benchmark for Bakersfield. See [new_core_changes.md](new_core_changes.md) for the changes to the notebooks and the changes that affect the results.
 
 | Section | What it does |
 |---|---|
-| Settings | Sets the station and the runs to compare |
+| Settings | Sets the stations and the runs to compare |
 | Load the daily files | Reads each run and DFU's file, and stops if any days or variants do not match |
 | Benchmarks | Table of temperature, CDD, HDD and yearly peak differences |
 | Differences by month | Standard deviation and average of the differences |
 | Annual CDD and HDD | Median across variants for each forecast year |
 
-## 6. Re-writes and Data Manipulation
 
-### 6.1 What we changed from DFU's original notebooks
+## 6. How to Run the Pipeline
 
-See [new_core_changes.md](new_core_changes.md) for the changes to the notebooks and the changes that affect the results.
-
-### 6.2 What we did not change
-
-- WRF model data: 3 km, SSP 3-7.0, and the same four simulations
-- Localization method: quantile delta mapping with 20 quantiles
-- Detrending method, and the 204 weather variants
-- UTC to PST conversion
-- Relative humidity is not localized
-
-## 7. How to Run the Pipeline
-
-### 7.1 Order
+### 6.1 Order
 
 Run the notebooks in this order for each station. Each one reads the files saved by the ones before it.
 
-(remove where we ran it)
+| Order | Notebook | Approximate time |
+|---|---|---|
+| 1 | `retrieve_and_localize.ipynb` | 40 min for temperature, 2 hours for relative humidity |
+| 2 | `detrending.ipynb` | 3 min |
+| 3 | `final_data_manipulation.ipynb`, through section 2c | 4 min |
+| 4 | `compare_new_core_with_DFU.ipynb` | 2 min |
 
-| Order | Notebook | Where we ran it | Approximate time |
-|---|---|---|---|
-| 1 | `retrieve_and_localize.ipynb` | Laptop | 40 min for temperature, 2 hours for relative humidity |
-| 2 | `detrending.ipynb` | Laptop | 3 min |
-| 3 | `final_data_manipulation.ipynb`, through section 2c | Laptop | 4 min |
-| 4 | `compare_new_core_with_DFU.ipynb` | Laptop | 2 min |
-
-Set `STATION` in `CONTROLS` before starting. In notebook 4, set `STATION` and `RUNS` to match. The planning-area sections in notebook 3 (2d, 2e and 3b) need every station in the planning area.
+Set `STATION` in `CONTROLS` before starting. In notebook 4, set `RUNS` to match. The planning-area sections in notebook 3 (2d, 2e and 3b) need every station in the planning area.
 
 `python updated_nbs/run_pipeline.py` runs notebooks 1-3 in full, one after the other.
 
-### 7.2 Environment
+### 6.2 Environment
 
 - **Notebook 1** needs `climakitae 1.7.2` (update this later with whatever climakitae version has reference slicing working).
-- **Notebooks 2-4** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `boto3` and `s3fs`, and notebook 4 also needs `matplotlib`. The main versions we used are in section 8.1.
+- **Notebooks 2-4** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `boto3` and `s3fs`, and notebook 4 also needs `matplotlib`. The main versions we used are in section 7.1.
 - **To create the environment:** `conda env create -f environment_new_core.yml`, then `conda activate dfu-new-core`.
 - **All notebooks** need AWS access to the `climate-energy-forecast` S3 bucket.
 
-### 7.3 Where the outputs go
+### 6.3 Where the outputs go
 
 All paths are under `s3://climate-energy-forecast/orig_pipeline_rerun/`. `{TAG}` is built from `CONTROLS`, for example `_LOCALIZE1_DETREND1_STATIONBAKERSFIELD`.
 
 | Output | Path |
 |---|---|
-| Localized temperature | `inputs/{station_name}_temp_(new_core)_120726.nc` |
+| Localized temperature | `inputs/{station_name}_temp_(new_core).nc` |
 | Relative humidity | `inputs/{station_name}_rh_(new_core).nc` |
 | Hourly library | `outputs/hourlytemp_detrended_allyears{TAG}.pkl` |
 | Daily by station | `outputs/daily/WS_daily_TEMP_detrended_{STATION}_{date}{TAG}.csv` |
@@ -152,11 +137,11 @@ All paths are under `s3://climate-energy-forecast/orig_pipeline_rerun/`. `{TAG}`
 
 The bucket has no versioning, so running the same station again replaces files that have the same name.
 
-## 8. Versioning
+## 7. Versioning
 
 Below are the versions and settings of the software used to run these notebooks.
 
-### 8.1 Software
+### 7.1 Software
 
 | | Version |
 |---|---|
@@ -166,25 +151,3 @@ Below are the versions and settings of the software used to run these notebooks.
 | xarray | 2025.1.1 |
 | pandas | 2.2.3 |
 | numpy | 2.0.2 |
-
-
-### 8.2 Data
-
-**Archived result files** for Bakersfield, all under `s3://climate-energy-forecast/orig_pipeline_rerun/`:
-
-```
-inputs/backup_20261209_run/Bakersfield Meadows Field (KBFL)_temp_(new_core)_120726_20261209.nc
-inputs/backup_20261223_window2160/Bakersfield Meadows Field (KBFL)_temp_(new_core)_120726_20261223_window2160.nc
-outputs/daily/WS_daily_TEMP_detrended_BAKERSFIELD_20261223_LOCALIZE1_DETREND1_STATIONBAKERSFIELD_PSTfix.csv
-outputs/daily/WS_daily_TEMP_detrended_BAKERSFIELD_20261223_LOCALIZE1_DETREND1_STATIONBAKERSFIELD.csv
-```
-
-In each pair, the first file uses the 90-hour window and the second uses the 2,160-hour window. The first temperature file was made on December 9, 2026 with an earlier climakitae version.
-
-## Appendix: Reference Files
-
-This notebook in `updated_nbs/` is not part of the pipeline.
-
-| File | Purpose |
-|---|---|
-| `ERA_review.ipynb` | Python version of DFU's R script: annual degree days by forecast zone or planning area |

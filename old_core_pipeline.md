@@ -23,7 +23,7 @@ The results are then checked against DFU's in these notebooks:
 
 | Notebook in `orig_nbs/` | What it does | Output |
 |---|---|---|
-| `compare_with_DFU.ipynb` | Checks the result against DFU's file | Pass/fail table and plots |
+| `compare_with_DFU.ipynb` | Checks the result against DFU's file | Summary tables and plots |
 | `compare_downstream_metrics.ipynb` | Compares annual and monthly degree days and yearly peaks with DFU | Tables and plots |
 
 ## 2. Input data
@@ -90,16 +90,17 @@ It finds the grid cell closest to the station, downloads the data in pieces, che
 
 ### `compare_with_DFU.ipynb`
 
-**Purpose:** Decide whether a rerun reproduces DFU's daily file. `compare_with_DFU_Burbank.ipynb` is the same notebook for Burbank, with an extra section comparing the September step at both stations.
+**Purpose:** Decide whether the reruns reproduce DFU's daily files. Bakersfield and Burbank are compared in the same notebook.
 
 | Section | What it does |
 |---|---|
-| Settings | Sets the station, the run to check and the pass limits |
-| Load and match | Pairs both files by date and variant, and stops if any rows are missing |
-| Summary | Pass or fail table, and total CDD and HDD |
+| Settings | Sets the stations and the run to check |
+| Load and match | Pairs both files by date and variant |
+| Summary | Table of differences, and total CDD and HDD |
 | Differences from DFU | Standard deviation, average and distribution of the differences |
 | One sample year | Plots both versions for one variant and year |
 | Largest misses | Lists the days that differ most |
+| September step | Compares the differences by month at both stations |
 
 ### `compare_downstream_metrics.ipynb`
 
@@ -121,7 +122,7 @@ It finds the grid cell closest to the station, downloads the data in pieces, che
 | Retrieval and localization are now separate steps | Lets us set the training period ourselves, without an old climakitae environment |
 | Retrieval downloads in pieces and can resume | Downloads occur in chunks and are less likely to crash JupyterHub |
 | Files are read from and written to S3 | One shared location for the hub and laptops |
-| Added a comparison notebook | Gives a repeatable pass/fail check |
+| Added a comparison notebook | Gives a repeatable check against DFU's files |
 
 ### 6.2 What we did not change
 
@@ -133,13 +134,13 @@ Detrending method and final data manipulation is not changed.
 
 Run the notebooks in this order for each station. Notebooks 2 and 3 read the file saved by the one before, and both comparison notebooks read the daily file from notebook 3.
 
-| Order | Notebook | Where we ran it | Approximate time |
-|---|---|---|---|
-| 1 | `Lumen get_hourly_WRF_data_from_climakitae.ipynb` | JupyterHub | 20 min |
-| 2 | `Lumen_localize_reproduce_DFU.ipynb` | Laptop | 2 min |
-| 3 | `Lumen_detrending_fixed.ipynb`, through section 2b | Laptop | 5 min |
-| 4 | `compare_with_DFU.ipynb` | Laptop | 2 min |
-| 5 | `compare_downstream_metrics.ipynb`, once all stations are done | Laptop | |
+| Order | Notebook | Approximate time |
+|---|---|---|
+| 1 | `Lumen get_hourly_WRF_data_from_climakitae.ipynb` | 20 min |
+| 2 | `Lumen_localize_reproduce_DFU.ipynb` | 2 min |
+| 3 | `Lumen_detrending_fixed.ipynb`, through section 2b | 5 min |
+| 4 | `compare_with_DFU.ipynb` | 2 min |
+| 5 | `compare_downstream_metrics.ipynb`, once all stations are done | |
 
 The station name must be the same in notebooks 1-4, and `TAG` must be the same in notebooks 2 and 3. In notebooks 4 and 5, set `RUN` to the date stamp that notebook 3 prints.
 

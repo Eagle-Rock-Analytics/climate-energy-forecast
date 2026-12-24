@@ -59,7 +59,26 @@ Starting from DFU's settings, we changed one setting per run at Bakersfield. Eac
 
 The 90-day window has the largest effect on extremes. Compared with DFU, annual CDD80 is 4.0% lower (2.0% lower with the 90-hour window), annual HDD50 is 8.4% lower (1.0% lower), and the hottest day of each year averages 0.7°F cooler (0.1°F cooler).
 
-These numbers show distance from DFU's results, not which settings are more accurate. The full table and plots are in `updated_nbs/compare_new_core_with_DFU.ipynb`.
+These numbers show distance from DFU's results, not which settings are more accurate. The table and plots for the final setup (run 5), at Bakersfield and Fresno, are in `updated_nbs/compare_new_core_with_DFU.ipynb`.
+
+<br>
+
+## Results at two stations
+
+We also ran the `new_core` setup for another station, Fresno, and compared the results side-by-side with Bakersfield.
+
+| Difference from DFU | Bakersfield | Fresno |
+|---|---|---|
+| Daily mean, standard deviation | 1.48°F | 1.21°F |
+| Daily high, standard deviation | 1.74°F | 1.58°F |
+| Daily low, standard deviation | 1.89°F | 1.54°F |
+| Total CDD65 | -1.3% | -3.1% |
+| Total HDD65 | 0.0% | +1.4% |
+| Annual CDD80, average of yearly medians | -4.0% | -10.0% |
+| Annual HDD50, average of yearly medians | -8.4% | -2.1% |
+| Hottest day of each year, average difference | -0.7°F | -0.7°F |
+
+<br>
 
 The pipeline itself is described in [new_core_pipeline.md](new_core_pipeline.md).
 
@@ -71,3 +90,4 @@ The pipeline itself is described in [new_core_pipeline.md](new_core_pipeline.md)
   - [ ] Daily mean, high, low, CDD and HDD on a small example
   - [ ] Dew point on a small example with known answers
 - [ ] Run dew point, and the planning areas once all stations are ready. Neither has been run since the time zone and station weight fixes.
+- [ ] Convert temperature to °F when retrieving data in `retrieve_and_localize.ipynb` (`"convert_units": "degF"`), and remove the Kelvin conversion from `detrending.ipynb`. Existing files in S3 are in Kelvin, so convert or rerun them at the same time.
