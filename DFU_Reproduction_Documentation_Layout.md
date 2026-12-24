@@ -4,7 +4,7 @@
 
 This document describes how we re-generated DFU's detrended, localized temperature projections data in `data_20240624`. It holds projections for 19 California-area weather stations, covering 2022-2050. We focused on the daily station temperatures in the comparison plots because DFU builds many of its metrics from them, such as degree days and planning-area temperatures, so those downstream metrics should also match if the temperatures do.
 
-Below are the findings of re-generating the pipeline to the best of our ability. Documentation of the data pipeline is described in [old_core_pipeline.md](old_core_pipeline.md).
+Below are the findings of re-generating the pipeline to the best of our ability. Documentation of the data pipeline is described in [old_core_pipeline.md](orig_nbs/old_core_pipeline.md).
 
 ## 2. Our Findings
 

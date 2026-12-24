@@ -16,7 +16,7 @@ In this document, we will go through why we suggest using `new_core` for future 
 | | Original notebooks | New core |
 |---|---|---|
 | **climakitae interface** | `DataParameters` (old core) | `ClimateData` (new core) |
-| **Notebooks** | Detrending and final data steps in one notebook | Split into `detrending.ipynb` and `final_data_manipulation.ipynb`, with saved checkpoints |
+| **Notebooks** | Detrending and final data steps in one notebook | Split into `2_detrending.ipynb` and `3_final_data_manipulation.ipynb`, with saved checkpoints |
 | **Settings** | Edited inside each notebook | Station and on/off switches set in one `CONTROLS` file |
 | **Files** | Saved locally | Saved to S3 |
 | **Variables downloaded** | Also precipitation, solar and wind, which were not used later | Temperature and relative humidity only |
@@ -59,7 +59,7 @@ Starting from DFU's settings, we changed one setting per run at Bakersfield. Eac
 
 The 90-day window has the largest effect on extremes. Compared with DFU, annual CDD80 is 4.0% lower (2.0% lower with the 90-hour window), annual HDD50 is 8.4% lower (1.0% lower), and the hottest day of each year averages 0.7°F cooler (0.1°F cooler).
 
-These numbers show distance from DFU's results, not which settings are more accurate. The table and plots for the final setup (run 5), at Bakersfield and Fresno, are in `updated_nbs/compare_new_core_with_DFU.ipynb`.
+These numbers show distance from DFU's results, not which settings are more accurate. The table and plots for the final setup (run 5), at Bakersfield and Fresno, are in `updated_nbs/4_compare_new_core_with_DFU.ipynb`.
 
 <br>
 
@@ -90,4 +90,4 @@ The pipeline itself is described in [new_core_pipeline.md](new_core_pipeline.md)
   - [ ] Daily mean, high, low, CDD and HDD on a small example
   - [ ] Dew point on a small example with known answers
 - [ ] Run dew point, and the planning areas once all stations are ready. Neither has been run since the time zone and station weight fixes.
-- [ ] Convert temperature to °F when retrieving data in `retrieve_and_localize.ipynb` (`"convert_units": "degF"`), and remove the Kelvin conversion from `detrending.ipynb`. Existing files in S3 are in Kelvin, so convert or rerun them at the same time.
+- [ ] Convert temperature to °F when retrieving data in `1_retrieve_and_localize.ipynb` (`"convert_units": "degF"`), and remove the Kelvin conversion from `2_detrending.ipynb`. Existing files in S3 are in Kelvin, so convert or rerun them at the same time.

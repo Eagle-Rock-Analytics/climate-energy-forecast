@@ -1,9 +1,9 @@
 # Environment for the old core notebooks in orig_nbs/
-#   conda env create -f environment_old_core.yml
+#   conda env create -f orig_nbs/environment_old_core.yml
 #   conda activate dfu-old-core
 # climakitae is only used by notebook 1, to download raw temperatures. 1.6.0 is the
 # version used on JupyterHub.
-# The only package difference from environment_new_core.yml is climakitae.
+# The only package difference from updated_nbs/environment_new_core.yml is climakitae.
 name: dfu-old-core
 channels:
   - conda-forge

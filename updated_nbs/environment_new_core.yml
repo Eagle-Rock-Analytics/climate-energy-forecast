@@ -1,9 +1,9 @@
 # Environment for the new core notebooks in updated_nbs/
-#   conda env create -f environment_new_core.yml
+#   conda env create -f updated_nbs/environment_new_core.yml
 #   conda activate dfu-new-core
 # climakitae comes from the branch fix/historical-slice-training-window, fixed to the commit used
 # for the December 23, 2026 runs. It provides the training period setting (reference_slice).
-# The only package difference from environment_old_core.yml is climakitae.
+# The only package difference from orig_nbs/environment_old_core.yml is climakitae.
 name: dfu-new-core
 channels:
   - conda-forge

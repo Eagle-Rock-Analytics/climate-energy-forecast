@@ -1,6 +1,6 @@
 # Re-generating DFU Results Using `old_core`
 
-This document describes the original (old core) pipeline that reproduces DFU's 2024 results. For the results, see [the reproduction document](DFU_Reproduction_Documentation_Layout.md).
+This document describes the original (old core) pipeline that reproduces DFU's 2024 results. For the results, see [the reproduction document](../DFU_Reproduction_Documentation_Layout.md).
 
 ## 1. Overview
 
@@ -14,17 +14,17 @@ WRF (3 km, hourly) ──> 1. Retrieve ──> 2. Localize ──> 3. Detrend �
 
 | Step | Notebook in `orig_nbs/` | What it does | Output |
 |---|---|---|---|
-| 1. Retrieve | `Lumen get_hourly_WRF_data_from_climakitae.ipynb` | Downloads raw hourly temperature at the grid cell closest to the station | Raw hourly CSV |
-| 2. Localize | `Lumen_localize_reproduce_DFU.ipynb` | Bias-adjusts the raw data to the weather station | Localized hourly CSV |
-| 3. Detrend | `Lumen_detrending_fixed.ipynb` | Removes the climate trend and builds the 204 weather variants | Daily temperature, CDD and HDD CSV |
+| 1. Retrieve | `1_Lumen get_hourly_WRF_data_from_climakitae.ipynb` | Downloads raw hourly temperature at the grid cell closest to the station | Raw hourly CSV |
+| 2. Localize | `2_Lumen_localize_reproduce_DFU.ipynb` | Bias-adjusts the raw data to the weather station | Localized hourly CSV |
+| 3. Detrend | `3_Lumen_detrending_fixed.ipynb` | Removes the climate trend and builds the 204 weather variants | Daily temperature, CDD and HDD CSV |
 
 
 The results are then checked against DFU's in these notebooks:
 
 | Notebook in `orig_nbs/` | What it does | Output |
 |---|---|---|
-| `compare_with_DFU.ipynb` | Checks the result against DFU's file | Summary tables and plots |
-| `compare_downstream_metrics.ipynb` | Compares annual and monthly degree days and yearly peaks with DFU | Tables and plots |
+| `4_compare_with_DFU.ipynb` | Checks the result against DFU's file | Summary tables and plots |
+| `5_compare_downstream_metrics.ipynb` | Compares annual and monthly degree days and yearly peaks with DFU | Tables and plots |
 
 ## 2. Input data
 
@@ -49,13 +49,13 @@ The results are then checked against DFU's in these notebooks:
 
 ## 4. What each notebook does
 
-### Step 1: `Lumen get_hourly_WRF_data_from_climakitae.ipynb`
+### Step 1: `1_Lumen get_hourly_WRF_data_from_climakitae.ipynb`
 
 **Purpose:** Get the raw climate model temperatures for one station, with no adjustment.
 
 It finds the grid cell closest to the station, downloads the data in pieces, checks for missing hours, and saves one file to S3.
 
-### Step 2: `Lumen_localize_reproduce_DFU.ipynb`
+### Step 2: `2_Lumen_localize_reproduce_DFU.ipynb`
 
 **Purpose:** Correct the raw temperatures so they match the weather station's climate. This step has the training period that reproduces DFU.
 
@@ -69,7 +69,7 @@ It finds the grid cell closest to the station, downloads the data in pieces, che
 | Quick look | Plots raw, localized and observed temperatures |
 | Save | Writes the localized file to S3 |
 
-### Step 3: `Lumen_detrending_fixed.ipynb`
+### Step 3: `3_Lumen_detrending_fixed.ipynb`
 
 **Purpose:** Build DFU's library of 204 weather variants for each forecast year. This is DFU's own method.
 
@@ -88,7 +88,7 @@ It finds the grid cell closest to the station, downloads the data in pieces, che
 
 ## 5. Comparing with DFU
 
-### `compare_with_DFU.ipynb`
+### `4_compare_with_DFU.ipynb`
 
 **Purpose:** Decide whether the reruns reproduce DFU's daily files. Bakersfield and Burbank are compared in the same notebook.
 
@@ -102,7 +102,7 @@ It finds the grid cell closest to the station, downloads the data in pieces, che
 | Largest misses | Lists the days that differ most |
 | September step | Compares the differences by month at both stations |
 
-### `compare_downstream_metrics.ipynb`
+### `5_compare_downstream_metrics.ipynb`
 
 **Purpose:** Check that the numbers DFU uses for forecasting match, not only the daily temperatures.
 
@@ -136,11 +136,11 @@ Run the notebooks in this order for each station. Notebooks 2 and 3 read the fil
 
 | Order | Notebook | Approximate time |
 |---|---|---|
-| 1 | `Lumen get_hourly_WRF_data_from_climakitae.ipynb` | 20 min |
-| 2 | `Lumen_localize_reproduce_DFU.ipynb` | 2 min |
-| 3 | `Lumen_detrending_fixed.ipynb`, through section 2b | 5 min |
-| 4 | `compare_with_DFU.ipynb` | 2 min |
-| 5 | `compare_downstream_metrics.ipynb`, once all stations are done | |
+| 1 | `1_Lumen get_hourly_WRF_data_from_climakitae.ipynb` | 20 min |
+| 2 | `2_Lumen_localize_reproduce_DFU.ipynb` | 2 min |
+| 3 | `3_Lumen_detrending_fixed.ipynb`, through section 2b | 5 min |
+| 4 | `4_compare_with_DFU.ipynb` | 2 min |
+| 5 | `5_compare_downstream_metrics.ipynb`, once all stations are done | |
 
 The station name must be the same in notebooks 1-4, and `TAG` must be the same in notebooks 2 and 3. In notebooks 4 and 5, set `RUN` to the date stamp that notebook 3 prints.
 
@@ -148,7 +148,7 @@ The station name must be the same in notebooks 1-4, and `TAG` must be the same i
 
 - **Notebook 1** needs `climakitae`. We used version 1.6.0 on JupyterHub.
 - **Notebooks 2-5** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `matplotlib`, `boto3` and `s3fs`. Notebook 2 also needs `xsdba`, and notebook 3 also needs `panel`, `hvplot`, `holoviews` and `bokeh`. The main versions we used are in section 8.1.
-- **To create the environment:** `conda env create -f environment_old_core.yml`, then `conda activate dfu-old-core`.
+- **To create the environment:** `conda env create -f orig_nbs/environment_old_core.yml`, then `conda activate dfu-old-core`.
 - **All notebooks** need AWS access to the `climate-energy-forecast` S3 bucket.
 
 ### 7.3 Where the outputs go

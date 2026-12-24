@@ -13,9 +13,9 @@ from pathlib import Path
 NB_DIR = os.path.dirname(os.path.abspath(__file__))
 CONTROLS_PATH = Path(NB_DIR).parent / "CONTROLS"
 PIPELINE = [
-    "retrieve_and_localize.ipynb",
-    "detrending.ipynb",
-    "final_data_manipulation.ipynb",
+    "1_retrieve_and_localize.ipynb",
+    "2_detrending.ipynb",
+    "3_final_data_manipulation.ipynb",
 ]
 
 
