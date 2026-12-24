@@ -67,7 +67,7 @@ Burbank averages only about 10 HDD50 per year, so its 0.22% is about 0.02 degree
 - **Other variables not yet checked against DFU:** hourly temperatures, planning-area results and dew point.
 - **Regional results.** Planning-area and forecast-zone temperatures and degree days are weighted combinations of station results. Since the station results reproduce DFU's, we expect the regional metrics to match when the same weights are used. This has not yet been tested directly.
 
-![Standard deviation of differences by month at both stations](figures/september_step.png)
+![Standard deviation of differences by month at both stations](figures/september_change.png)
 
 **Figure 5.** Standard deviation of the differences from DFU by month. The dashed line marks the start of September.
 
