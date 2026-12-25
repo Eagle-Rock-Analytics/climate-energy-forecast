@@ -17,6 +17,7 @@ import tempfile
 import boto3
 import pandas as pd
 import xarray as xr
+from botocore.exceptions import ClientError
 
 S3_BUCKET = "climate-energy-forecast"
 S3_PREFIX = "orig_pipeline_rerun"
@@ -39,6 +40,34 @@ def s3_key(path):
     return f"{S3_PREFIX}/{path}"
 
 
+# --- Overwrite protection (the bucket has no versioning, so a replaced file is gone for good) ---
+
+# To replace files on purpose, run this in the notebook first:  import s3_io; s3_io.OVERWRITE = True
+OVERWRITE = False
+_written = set()   # files saved by this session, which it may save again
+
+
+def exists(path):
+    try:
+        _client_lazy().head_object(Bucket=S3_BUCKET, Key=s3_key(path))
+        return True
+    except ClientError as error:
+        if error.response["Error"]["Code"] in ("404", "NoSuchKey", "NotFound"):
+            return False
+        raise
+
+
+def check_new(*paths):
+    """Stop if any of these files are already in S3. Call it before a slow step."""
+    if OVERWRITE:
+        return
+    found = [s3_uri(path) for path in paths if path not in _written and exists(path)]
+    if found:
+        raise FileExistsError(
+            "These files are already in S3, so nothing was saved:\n  " + "\n  ".join(found)
+            + "\nMove or rename them first. To replace them on purpose, run: import s3_io; s3_io.OVERWRITE = True")
+
+
 # --- CSV ---
 
 def read_csv(path, **kwargs):
@@ -46,7 +75,9 @@ def read_csv(path, **kwargs):
 
 
 def to_csv(df, path, **kwargs):
+    check_new(path)
     df.to_csv(s3_uri(path), **kwargs)
+    _written.add(path)
 
 
 # --- pickle ---
@@ -57,7 +88,9 @@ def read_pickle(path):
 
 
 def to_pickle(obj, path):
+    check_new(path)
     _client_lazy().put_object(Bucket=S3_BUCKET, Key=s3_key(path), Body=pickle.dumps(obj))
+    _written.add(path)
 
 
 # --- netCDF (needs a real file handle; tempfile is deleted right after upload/download) ---
@@ -73,11 +106,13 @@ def read_netcdf(path):
 
 
 def to_netcdf(ds, path):
+    check_new(path)
     fd, tmp_path = tempfile.mkstemp(suffix=".nc")
     os.close(fd)
     try:
         ds.to_netcdf(tmp_path)
         _client_lazy().upload_file(tmp_path, S3_BUCKET, s3_key(path))
+        _written.add(path)
     finally:
         os.remove(tmp_path)
 
@@ -86,5 +121,7 @@ def upload_local_file(local_path, path):
     """Upload a local file to S3 and delete it. Only for cases where an external library
     (climakitae's Export processor) insists on writing to a real path on disk -- nothing
     is meant to persist outside S3 once this returns."""
+    check_new(path)
     _client_lazy().upload_file(local_path, S3_BUCKET, s3_key(path))
+    _written.add(path)
     os.remove(local_path)

@@ -80,7 +80,7 @@ We also ran the `new_core` setup for another station, Fresno, and compared the r
 
 <br>
 
-The pipeline itself is described in [new_core_pipeline.md](new_core_pipeline.md).
+The pipeline itself is described in [the new core guide](README.md).
 
 ## To do
 - [ ] Compare with more stations

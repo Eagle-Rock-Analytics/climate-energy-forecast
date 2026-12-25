@@ -135,7 +135,7 @@ All paths are under `s3://climate-energy-forecast/orig_pipeline_rerun/`. `{TAG}`
 | Daily by station | `outputs/daily/WS_daily_TEMP_detrended_{STATION}_{date}{TAG}.csv` |
 | Annual and monthly CDD/HDD | `outputs/annual_CDD65{TAG}.csv` and similar |
 
-The bucket has no versioning, so running the same station again replaces files that have the same name.
+The bucket has no versioning, so the notebooks stop with an error if a file is already in S3. Move or rename the existing file before running the same station again. To replace files on purpose, run `import s3_io; s3_io.OVERWRITE = True` in the notebook first.
 
 ## 7. Versioning
 
