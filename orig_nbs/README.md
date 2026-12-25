@@ -147,7 +147,7 @@ The station name must be the same in notebooks 1-4, and `TAG` must be the same i
 ### 7.2 Environment
 
 - **Notebook 1** needs `climakitae`. We used version 1.6.0 on JupyterHub.
-- **Notebooks 2-5** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `matplotlib`, `boto3` and `s3fs`. Notebook 2 also needs `xsdba`, and notebook 3 also needs `panel`, `hvplot`, `holoviews` and `bokeh`. The main versions we used are in section 8.1.
+- **Notebooks 2-5** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `matplotlib`, `boto3` and `s3fs`. Notebook 2 also needs `xsdba`, and notebook 3 also needs `panel`, `hvplot`, `holoviews` and `bokeh`. The main versions we used are in section 8.
 - **To create the environment:** `conda env create -f orig_nbs/environment_old_core.yml`, then `conda activate dfu-old-core`.
 - **All notebooks** need AWS access to the `climate-energy-forecast` S3 bucket.
 
@@ -161,11 +161,11 @@ All paths are under `s3://climate-energy-forecast/orig_pipeline_rerun/`.
 | Localized hourly | `outputs/projections/hourlyTemp_SSP3-7.0_{station_name}_3km_dfu_repro.csv` |
 | Daily results | `outputs/daily/WS_daily_TEMP_detrended_{STATION}_{date}_dfu_repro.csv` |
 
+The Bakersfield and Burbank results used in the comparison notebooks are dated `20261223`.
+
 ## 8. Versioning
 
 Below are the versions and settings of the software used to run these notebooks.
-
-### 8.1 Software
 
 | | Version |
 |---|---|
@@ -177,19 +177,6 @@ Below are the versions and settings of the software used to run these notebooks.
 | numpy | 2.0.2 |
 
 climakitae is only used to download the raw temperatures. Localization is done in our own notebook, so it does not depend on the climakitae version.
-
-### 8.2 Data
-
-**Archived result files**, all under `s3://climate-energy-forecast/orig_pipeline_rerun/outputs/`:
-
-```
-projections/hourlyTEMP_SSP3-7.0_Bakersfield Meadows Field (KBFL)_closestgridcell_3km.csv
-projections/hourlyTEMP_SSP3-7.0_Burbank-Glendale-Pasadena Airport (KBUR)_closestgridcell_3km.csv
-projections/hourlyTemp_SSP3-7.0_Bakersfield Meadows Field (KBFL)_3km_dfu_repro.csv
-projections/hourlyTemp_SSP3-7.0_Burbank-Glendale-Pasadena Airport (KBUR)_3km_dfu_repro.csv
-daily/WS_daily_TEMP_detrended_BAKERSFIELD_20261223_dfu_repro.csv
-daily/WS_daily_TEMP_detrended_BURBANK_20261223_dfu_repro.csv
-```
 
 ## Appendix: Reference Files
 

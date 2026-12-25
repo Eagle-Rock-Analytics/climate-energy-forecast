@@ -118,10 +118,20 @@ Set `STATION` in `CONTROLS` before starting. In notebook 4, set `RUNS` to match.
 
 ### 6.2 Environment
 
-- **Notebook 1** needs `climakitae 1.7.2` (update this later with whatever climakitae version has reference slicing working).
+- **Notebook 1** needs a development version of `climakitae`, because the training period setting (`reference_slice`) is not in a released version yet. The environment file installs it from the `fix/historical-slice-training-window` branch, fixed to commit `3c9b411dd`. The hub's own `climakitae` (1.6.0) does not have this setting.
 - **Notebooks 2-4** do not use `climakitae`. They need `xarray`, `pandas`, `numpy`, `boto3` and `s3fs`, and notebook 4 also needs `matplotlib`. The main versions we used are in section 7.1.
 - **To create the environment:** `conda env create -f updated_nbs/environment_new_core.yml`, then `conda activate dfu-new-core`.
 - **All notebooks** need AWS access to the `climate-energy-forecast` S3 bucket.
+
+**To set up on JupyterHub**, run these in a terminal from the main project folder:
+
+```
+conda env create -f updated_nbs/environment_new_core.yml
+conda activate dfu-new-core
+python -m ipykernel install --user --name dfu-new-core
+```
+
+Then open each notebook and choose the `dfu-new-core` kernel. The notebooks find the project folder themselves, so no paths need to be changed.
 
 ### 6.3 Where the outputs go
 
@@ -145,7 +155,7 @@ Below are the versions and settings of the software used to run these notebooks.
 
 | | Version |
 |---|---|
-| climakitae | 1.7.2 |
+| climakitae | 1.7.2 development version (commit `3c9b411dd`) |
 | Python | 3.12.7 |
 | xsdba | 0.7.0 |
 | xarray | 2025.1.1 |
